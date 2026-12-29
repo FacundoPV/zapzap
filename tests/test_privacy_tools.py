@@ -163,6 +163,12 @@ class PrivacyToolsQtTests(QtTestCase):
               <div><div data-testid="cell-frame-title">Marta</div></div>
             </div><div data-testid="message-yourself-row">
               <div id="own">Yo<img></div></div></div>
+            <div id="archived"><div data-testid="cell-frame-container">
+              <div id="aavatar">G</div>
+              <div><span id="community">Barrio</span>
+                <div><div id="aname" data-testid="cell-frame-title">General
+                </div></div><div id="apreview">hola</div></div>
+            </div></div>
             <div id="main"><header>
               <div id="havatar"><img id="hphoto"></div>
               <div role="button"><div><span id="hname" dir="auto">Grupo</span>
@@ -172,10 +178,11 @@ class PrivacyToolsQtTests(QtTestCase):
                 <img id="pic"></div></div></div>
         """))
         expected = {
-            "messages": {"own", "msg", "preview"},
+            "messages": {"own", "msg", "preview", "apreview"},
             "photos": {"own", "avatar", "photo", "initial", "havatar",
-                       "hphoto", "sender", "pic"},
-            "names": {"own", "name", "initial", "hname", "members"},
+                       "hphoto", "sender", "pic", "aavatar", "community"},
+            "names": {"own", "name", "initial", "hname", "members",
+                      "aavatar", "community", "aname"},
         }
         off = dict.fromkeys(expected, False)
         for part, ids in expected.items():

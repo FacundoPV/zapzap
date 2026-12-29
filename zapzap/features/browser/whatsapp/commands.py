@@ -412,20 +412,22 @@ def plain_text_paste(text: str) -> str:
 """
 
 
-_CHAT_ROW = '#side [data-testid="cell-frame-container"]:not(:hover)'
+# Not tied to #side: the archived chats and other lists open in other panels.
+_CHAT_ROW = '[data-testid="cell-frame-container"]:not(:hover)'
 _CHAT_TITLE = '[data-testid="cell-frame-title"]'
 _CHAT_HEADER = "#main header:not(:hover)"
 _MESSAGE = "#main [data-id]:not(:hover)"
 # The chat with oneself is another kind of row, without the usual names inside:
 # any of the options blurs all of it.
-_OWN_ROW = '#side [data-testid="message-yourself-row"]:not(:hover) > *'
+_OWN_ROW = '[data-testid="message-yourself-row"]:not(:hover) > *'
 # Pictures outside messages, such as the senders' photos in a group.
 _LOOSE_PHOTO = (
     "#main img:not([data-plain-text], [data-id] *, header *, :hover)"
 )
 # Contacts without a photo show their initial as text, so the avatar is found
-# by its place: what comes before the branch that holds the name.
-_ROW_AVATAR = f"{_CHAT_ROW} div:has(~ div {_CHAT_TITLE})"
+# by its place: what comes before the branch that holds the name. That covers
+# the community name written above the name of its groups as well.
+_ROW_AVATAR = f"{_CHAT_ROW} :has(~ * {_CHAT_TITLE}, ~ {_CHAT_TITLE})"
 _HEADER_AVATAR = f"{_CHAT_HEADER} div:has(~ div span[dir])"
 # Under the name of a group WhatsApp lists its members. The buttons follow the
 # name too, and stay visible.
