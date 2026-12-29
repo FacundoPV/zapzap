@@ -5343,6 +5343,22 @@ msgstr "Ocultar anuncios de la app"
 msgid "Hide the invitations to install WhatsApp's own app."
 msgstr "Oculta las invitaciones a instalar la aplicación de WhatsApp."
 
+#: zapzap/features/privacy/dashboard.py:62
+msgid "WhatsApp services in use"
+msgstr "Servicios de WhatsApp en uso"
+
+#: zapzap/features/privacy/dashboard.py:64
+msgid "Service"
+msgstr "Servicio"
+
+#: zapzap/features/privacy/dashboard.py:77
+msgid "Copy list"
+msgstr "Copiar lista"
+
+#: zapzap/ui/components/main_window.py:164
+msgid "Blur content"
+msgstr "Difuminar contenido"
+
 #: zapzap/features/privacy/dashboard.py:45
 msgid "Allowed"
 msgstr "Permitidas"

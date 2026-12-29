@@ -28,6 +28,14 @@ class PrivacySettings(BaseSettings):
     _BLUR_NAMES = ("privacy/blur_names", False)
     _HIDE_PROMOTIONS = ("privacy/hide_promotions", True)
 
+    def toggle_blur(self) -> None:
+        """Turn every blur option off, or all of them on when none is."""
+        blur = (self._BLUR_MESSAGES, self._BLUR_PHOTOS, self._BLUR_NAMES)
+        enabled = not any(self._get_bool(setting) for setting in blur)
+        for setting in blur:
+            self._set_bool(setting, enabled)
+        privacy_settings_events.changed.emit()
+
     def _set_live(self, setting, value: bool) -> None:
         self._set_bool(setting, value)
         privacy_settings_events.changed.emit()

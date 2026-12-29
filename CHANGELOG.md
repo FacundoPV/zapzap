@@ -25,9 +25,11 @@ releases and the AppStream metadata.
   **Blur names** (`privacy/blur_*`, off by default) hide that content until the
   pointer is over it, in chats, archived chats, calls, statuses and the contact
   panel. **Hide app promotions** (`privacy/hide_promotions`, on by default)
-  removes WhatsApp's invitations to install its own desktop app. **Privacy
-  dashboard** shows what was blocked and which
-  sites other than WhatsApp were contacted; its counters stay in memory.
+  removes WhatsApp's invitations to install its own desktop app. **Blur
+  content** in the View menu (Ctrl+Shift+B) turns all the blur options on or
+  off at once. **Privacy dashboard** shows what was blocked, which sites other
+  than WhatsApp were contacted and which WhatsApp services are in use, and can
+  copy the list; its counters stay in memory.
   Statistics that WhatsApp sends inside its encrypted WebSocket cannot be
   blocked. Spanish texts included. Add tests.
 

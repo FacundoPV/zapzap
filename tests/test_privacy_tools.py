@@ -78,6 +78,39 @@ class ClassifyTests(unittest.TestCase):
                 self.assertEqual(classify(host, path), expected)
 
 
+class ServiceNameTests(unittest.TestCase):
+
+    def test_names_never_carry_identifiers(self):
+        for host, path, expected in (
+            ("web.whatsapp.com", "/", "web.whatsapp.com"),
+            ("web.whatsapp.com", "/ajax/route/x", "web.whatsapp.com/ajax/route"),
+            ("web.whatsapp.com", "/send/34600111222", "web.whatsapp.com/send/…"),
+            ("pps.whatsapp.net", "/v/t61.24694-24/1_n.jpg",
+             "pps.whatsapp.net/v/…"),
+            ("static.whatsapp.net", "/rsrc.php/v4/y",
+             "static.whatsapp.net/rsrc.php/…"),
+            ("media-mad1-1.cdn.whatsapp.net", "/o1/v/t62",
+             "*.cdn.whatsapp.net"),
+        ):
+            with self.subTest(host=host, path=path):
+                self.assertEqual(stats.service_name(host, path), expected)
+
+
+class ToggleBlurTests(unittest.TestCase):
+
+    def test_all_off_when_any_is_on_and_all_on_otherwise(self):
+        settings = PrivacySettings()
+        values = {}
+        with patch.object(
+            settings, "_get_bool", side_effect=lambda s: values.get(s, False)
+        ), patch.object(settings, "_set_bool", side_effect=values.__setitem__):
+            settings.toggle_blur()
+            self.assertEqual(list(values.values()), [True] * 3)
+            values[settings._BLUR_NAMES] = False
+            settings.toggle_blur()
+            self.assertEqual(list(values.values()), [False] * 3)
+
+
 class FakeInfo:
 
     def __init__(self, url):
@@ -114,6 +147,8 @@ class PrivacyToolsQtTests(QtTestCase):
         self.assertEqual(sum(interceptor._stats.blocked.values()), 1)
         self.assertEqual(dict(interceptor._stats.other_hosts),
                          {"example.com": 1})
+        self.assertEqual(dict(interceptor._stats.services),
+                         {"web.whatsapp.com": 1})
 
     def test_only_counts_while_disabled(self):
         interceptor = self._interceptor(False)
@@ -139,13 +174,18 @@ class PrivacyToolsQtTests(QtTestCase):
     def test_dashboard_shows_the_counters(self):
         counters = PrivacyStats()
         counters.blocked[stats.TELEMETRY] = 3
-        counters.record_other_host("example.com")
-        counters.record_other_host("web.whatsapp.com")
+        counters.record_contact("example.com", "/a")
+        counters.record_contact("web.whatsapp.com", "/ajax/route")
         dialog = PrivacyDashboard(stats=counters)
         self.addCleanup(dialog.deleteLater)
         self.assertEqual(dialog.requests.item(0, 1).text(), "3")
         self.assertEqual(dialog.hosts.rowCount(), 1)
         self.assertEqual(dialog.hosts.item(0, 0).text(), "example.com")
+        self.assertEqual(dialog.services.item(0, 0).text(),
+                         "web.whatsapp.com/ajax/route")
+        text = dialog.as_text()
+        self.assertIn("example.com\t1", text)
+        self.assertIn("web.whatsapp.com/ajax/route\t1", text)
 
     def test_blur_applies_and_goes_away(self):
         profile = QWebEngineProfile(self.app)

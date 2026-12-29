@@ -39,6 +39,7 @@ class ShortcutsModel:
             (_("Hide"), "Ctrl + W"),
             (_("Exit"), "Ctrl + Q"),
             (_("Fullscreen"), "F11"),
+            (_("Blur content"), "Ctrl + Shift + B"),
             (_("Automatic theme"), "Ctrl + Shift + 1"),
             (_("Light theme"), "Ctrl + Shift + 2"),
             (_("Dark theme"), "Ctrl + Shift + 3"),

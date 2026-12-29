@@ -41,6 +41,7 @@ from zapzap.ui.components.floating_monitoring_panel import (
     FloatingMonitoringPanel,
     FloatingAccountEntry,
 )
+from zapzap.core.config.settings.privacy import PrivacySettings
 from zapzap.ui.components.main_window import MainWindowView
 from zapzap.ui.components.send_message_to_number_dialog import (
     SendMessageToNumberDialog,
@@ -293,6 +294,9 @@ class MainWindowController(MainWindowView):
 
     def _connect_view_menu_actions(self):
         """Conectar ações do menu 'Exibir'."""
+        self.actionToggle_blur.triggered.connect(
+            lambda: PrivacySettings().toggle_blur()
+        )
         self.actionGrid_view.triggered.connect(self.browser.show_grid_view)
         self.actionDownloads.triggered.connect(self.show_downloads_window)
         self.actionOpen_DevTools.triggered.connect(self.open_devtools)

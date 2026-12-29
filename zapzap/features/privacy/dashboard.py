@@ -7,6 +7,7 @@ from gettext import gettext as _
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QDialog,
     QHBoxLayout,
     QHeaderView,
@@ -37,7 +38,7 @@ class PrivacyDashboard(QDialog):
         self._stats = stats
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setWindowTitle(_("Privacy dashboard"))
-        self.resize(520, 520)
+        self.resize(560, 680)
 
         self.status = Label("", "row_title", self)
         self.status.setWordWrap(True)
@@ -57,6 +58,11 @@ class PrivacyDashboard(QDialog):
         )
         self.hosts = self._table((_("Site"), _("Requests")), 0)
         self.hosts.setAccessibleName(self.hosts_title.text())
+        self.services_title = Label(
+            _("WhatsApp services in use"), "row_title", self
+        )
+        self.services = self._table((_("Service"), _("Requests")), 0)
+        self.services.setAccessibleName(self.services_title.text())
         self.links = Label("", "row_description", self)
         note = Label(
             _(
@@ -68,6 +74,10 @@ class PrivacyDashboard(QDialog):
             self,
         )
         note.setWordWrap(True)
+        self.copy_button = Button(_("Copy list"), parent=self)
+        self.copy_button.clicked.connect(
+            lambda: QApplication.clipboard().setText(self.as_text())
+        )
         close = Button(_("Close"), parent=self)
         close.clicked.connect(self.accept)
 
@@ -76,12 +86,14 @@ class PrivacyDashboard(QDialog):
         layout.setSpacing(10)
         for widget in (
             self.status, self.requests, self.hosts_title, self.hosts,
-            self.links, note,
+            self.services_title, self.services, self.links, note,
         ):
             layout.addWidget(widget)
         layout.setStretchFactor(self.hosts, 1)
+        layout.setStretchFactor(self.services, 2)
         buttons = QHBoxLayout()
         buttons.addStretch(1)
+        buttons.addWidget(self.copy_button)
         buttons.addWidget(close)
         layout.addLayout(buttons)
 
@@ -126,6 +138,26 @@ class PrivacyDashboard(QDialog):
         if item.text() != text:
             item.setText(text)
 
+    @staticmethod
+    def _rows(table):
+        return [
+            "\t".join(
+                table.item(row, column).text()
+                for column in range(table.columnCount())
+            )
+            for row in range(table.rowCount())
+        ]
+
+    def as_text(self) -> str:
+        """Everything the dialog shows, ready to paste in a report."""
+        lines = [self.status.text(), *self._rows(self.requests)]
+        for title, table in (
+            (self.hosts_title, self.hosts),
+            (self.services_title, self.services),
+        ):
+            lines += ["", title.text(), *self._rows(table)]
+        return "\n".join([*lines, "", self.links.text()])
+
     def refresh(self):
         stats = self._stats
         blocked = sum(stats.blocked.values())
@@ -137,11 +169,15 @@ class PrivacyDashboard(QDialog):
         for row, category in enumerate(CATEGORIES):
             self._set(self.requests, row, 1, stats.blocked[category])
             self._set(self.requests, row, 2, stats.allowed[category])
-        hosts = stats.other_hosts.most_common()
-        self.hosts.setRowCount(len(hosts))
-        for row, (host, count) in enumerate(hosts):
-            self._set(self.hosts, row, 0, host)
-            self._set(self.hosts, row, 1, count)
+        for table, counter in (
+            (self.hosts, stats.other_hosts),
+            (self.services, stats.services),
+        ):
+            entries = counter.most_common()
+            table.setRowCount(len(entries))
+            for row, (name, count) in enumerate(entries):
+                self._set(table, row, 0, name)
+                self._set(table, row, 1, count)
         self.links.setText(
             _("Links cleaned: {count}").format(count=stats.cleaned_links)
         )

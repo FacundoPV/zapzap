@@ -5026,6 +5026,22 @@ msgstr ""
 msgid "Hide the invitations to install WhatsApp's own app."
 msgstr ""
 
+#: zapzap/features/privacy/dashboard.py:62
+msgid "WhatsApp services in use"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:64
+msgid "Service"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:77
+msgid "Copy list"
+msgstr ""
+
+#: zapzap/ui/components/main_window.py:164
+msgid "Blur content"
+msgstr ""
+
 #: zapzap/features/privacy/dashboard.py:45
 msgid "Allowed"
 msgstr ""

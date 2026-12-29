@@ -41,7 +41,7 @@ class PrivacyRequestInterceptor(QWebEngineUrlRequestInterceptor):
             host = url.host().lower()
             category = classify(host, url.path())
             if category is None:
-                self._stats.record_other_host(host)
+                self._stats.record_contact(host, url.path())
             elif self._block:
                 info.block(True)
                 self._stats.blocked[category] += 1

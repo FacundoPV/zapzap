@@ -4,6 +4,7 @@ from gettext import gettext as _
 
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
+from zapzap.core.config.settings.privacy import privacy_settings_events
 from zapzap.features.alerts.alert_manager import AlertManager
 from zapzap.features.settings.pages.network_privacy.model import (
     NetworkPrivacySettingsModel,
@@ -81,8 +82,7 @@ class NetworkPrivacySettingsController(NetworkPrivacySettingsView):
         self.webrtcShieldCheckBox.setChecked(
             self.model.webrtc_shield_enabled
         )
-        for name, row in self.privacy_tool_rows.items():
-            row.checkbox.setChecked(self.model.privacy_tool(name))
+        self._load_privacy_tools()
         self._set_dirty(False)
         self._clear_validation()
         self._update_proxy_controls()
@@ -121,6 +121,8 @@ class NetworkPrivacySettingsController(NetworkPrivacySettingsView):
                     tool, checked
                 )
             )
+        # The shortcut changes these options while the page is open.
+        privacy_settings_events.changed.connect(self._load_privacy_tools)
         self.dashboard_row.button.clicked.connect(self._open_dashboard)
         self.restart_bar.restart_requested.connect(self._restart_required)
 
@@ -139,6 +141,12 @@ class NetworkPrivacySettingsController(NetworkPrivacySettingsView):
     def _save_webrtc_setting(self, checked):
         if not self._loading:
             self.model.webrtc_shield_enabled = checked
+
+    def _load_privacy_tools(self):
+        for name, row in self.privacy_tool_rows.items():
+            checked = self.model.privacy_tool(name)
+            if row.checkbox.isChecked() != checked:
+                row.checkbox.setChecked(checked)
 
     def _save_privacy_tool(self, name, checked):
         if not self._loading:
