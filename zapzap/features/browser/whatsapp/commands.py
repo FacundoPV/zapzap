@@ -416,6 +416,13 @@ _CHAT_ROW = '#side [data-testid="cell-frame-container"]:not(:hover)'
 _CHAT_TITLE = '[data-testid="cell-frame-title"]'
 _CHAT_HEADER = "#main header:not(:hover)"
 _MESSAGE = "#main [data-id]:not(:hover)"
+# The chat with oneself is another kind of row, without the usual names inside:
+# any of the options blurs all of it.
+_OWN_ROW = '#side [data-testid="message-yourself-row"]:not(:hover) > *'
+# Pictures outside messages, such as the senders' photos in a group.
+_LOOSE_PHOTO = (
+    "#main img:not([data-plain-text], [data-id] *, header *, :hover)"
+)
 # Contacts without a photo show their initial as text, so the avatar is found
 # by its place: what comes before the branch that holds the name.
 _ROW_AVATAR = f"{_CHAT_ROW} div:has(~ div {_CHAT_TITLE})"
@@ -428,9 +435,15 @@ _HEADER_SUBTITLE = (
 )
 _BLUR_SELECTORS = {
     # The preview has no stable name: it is what follows the title's branch.
-    "messages": (_MESSAGE, f"{_CHAT_ROW} div:has({_CHAT_TITLE}) ~ div"),
+    "messages": (
+        _OWN_ROW,
+        _MESSAGE,
+        f"{_CHAT_ROW} div:has({_CHAT_TITLE}) ~ div",
+    ),
     # Emojis are images too, and carry their character in data-plain-text.
     "photos": (
+        _OWN_ROW,
+        _LOOSE_PHOTO,
         _ROW_AVATAR,
         _HEADER_AVATAR,
         f"{_CHAT_ROW} img:not([data-plain-text])",
@@ -439,6 +452,7 @@ _BLUR_SELECTORS = {
         f"{_MESSAGE} video",
     ),
     "names": (
+        _OWN_ROW,
         f"{_CHAT_ROW} {_CHAT_TITLE}",
         f"{_CHAT_HEADER} span[dir]",
         _HEADER_SUBTITLE,
