@@ -426,18 +426,21 @@ _CALL_ROW = (
     ':has([data-testid="cell-frame-secondary"]):not(:hover) > *'
 )
 _STATUS_ROW = '[data-testid="status-row-cell"]:not(:hover) > *'
-_INFO = '[data-testid="chat-info-drawer"]'
-_INFO_PHOTO = (
-    f"{_INFO} section :is(img, [style*=background-image])"
-    ':not([data-plain-text], [data-testid="cell-frame-container"] *, :hover)'
+# The panel about a contact or group repeats names, photos, links and numbers
+# all over, so each block is blurred whole. Its rows keep their own rule: the
+# members do not all show up at once.
+_INFO_BLOCK = '[data-testid="chat-info-drawer"] section > *:not(:hover)'
+# The other panels on the right, such as the shared files.
+_SIDE_PHOTO = (
+    '[data-testid="drawer-right"] :is(img, [style*=background-image])'
+    ':not([data-plain-text], [data-testid="chat-info-drawer"] *, '
+    '[data-testid="cell-frame-container"] *, :hover)'
 )
-# Block and report repeat the name of the contact and have no name of their
-# own, so every button of the contact panel is blurred. Groups have no need.
-_INFO_NAMES = (
-    f'{_INFO} [data-testid~="selectable-text"]:not(:hover)',
-    f'{_INFO} [data-testid="contact-info-secondary-title"]:not(:hover)',
-    f'{_INFO} section:not([data-testid="group-info-drawer-body"]) '
-    '[role="button"]:not(:hover, :has([data-testid="cell-frame-container"]))',
+# The day labels between messages: text outside any message, the header and
+# the box where the user writes.
+_DAY_LABEL = (
+    "#main span:not(header *, footer *, [contenteditable] *, [data-id] *, "
+    ":has(*), :hover)"
 )
 # Pictures outside messages, such as the senders' photos in a group.
 _LOOSE_PHOTO = (
@@ -461,13 +464,17 @@ _BLUR_SELECTORS = {
         _STATUS_ROW,
         _MESSAGE,
         f"{_CHAT_ROW} div:has({_CHAT_TITLE}) ~ div",
+        # The date, beside the name.
+        f"{_CHAT_ROW} {_CHAT_TITLE} ~ *",
+        _DAY_LABEL,
     ),
     # Emojis are images too, and carry their character in data-plain-text.
     "photos": (
         _OWN_ROW,
         _CALL_ROW,
         _STATUS_ROW,
-        _INFO_PHOTO,
+        _INFO_BLOCK,
+        _SIDE_PHOTO,
         _LOOSE_PHOTO,
         _ROW_AVATAR,
         _HEADER_AVATAR,
@@ -480,7 +487,7 @@ _BLUR_SELECTORS = {
         _OWN_ROW,
         _CALL_ROW,
         _STATUS_ROW,
-        *_INFO_NAMES,
+        _INFO_BLOCK,
         f"{_CHAT_ROW} {_CHAT_TITLE}",
         f"{_CHAT_HEADER} span[dir]",
         _HEADER_SUBTITLE,

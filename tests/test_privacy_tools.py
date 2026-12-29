@@ -155,7 +155,8 @@ class PrivacyToolsQtTests(QtTestCase):
             <div id="side"><div data-testid="cell-frame-container">
               <div id="avatar"><img id="photo"></div>
               <div><div id="first"><div id="name"
-                data-testid="cell-frame-title">Ana</div></div>
+                data-testid="cell-frame-title">Ana</div>
+                <div id="date">Monday</div></div>
                 <div id="preview">hola<img id="emoji" data-plain-text="x">
                 </div></div>
             </div><div data-testid="cell-frame-container">
@@ -174,31 +175,31 @@ class PrivacyToolsQtTests(QtTestCase):
               <div data-testid="cell-frame-secondary">Missed</div></div></div>
             </div>
             <div data-testid="status-row-cell"><div id="status">Ana</div></div>
-            <div data-testid="chat-info-drawer"><section>
-              <div><img id="iphoto"></div>
-              <span id="iname" data-testid="x selectable-text">Ana</span>
-              <div id="iphone" data-testid="contact-info-secondary-title">1
-              </div><div id="iblock" role="button">Block Ana</div>
-            </section></div>
-            <div data-testid="chat-info-drawer">
-              <section data-testid="group-info-drawer-body">
-              <div id="iexit" role="button">Exit</div></section></div>
+            <div data-testid="drawer-right"><img id="shared">
+              <div data-testid="chat-info-drawer"><header id="ititle">Info
+              </header><section><div id="icard"><svg></svg><a href="#">a@b.c
+              </a></div><div id="iblock"><div role="button">Block Ana</div>
+              </div></section></div></div>
             <div id="main"><header>
               <div id="havatar"><img id="hphoto"></div>
               <div role="button"><div><span id="hname" dir="auto">Grupo</span>
                 </div><div id="members"><span>Ana, Luis</span></div></div>
               <div id="actions"><button id="call">x</button></div></header>
+              <div><span id="day">Today</span></div>
+              <footer><span id="hint">Type</span></footer>
+              <p contenteditable><span id="draft">Hi</span></p>
               <div><img id="sender"><div data-id="1" id="msg">
                 <img id="pic"></div></div></div>
         """))
         expected = {
-            "messages": {"own", "msg", "preview", "apreview", "status"},
+            "messages": {"own", "msg", "preview", "apreview", "status",
+                         "date", "day"},
             "photos": {"own", "avatar", "photo", "initial", "havatar",
                        "hphoto", "sender", "pic", "aavatar", "community",
-                       "call", "status", "iphoto"},
+                       "call", "status", "icard", "iblock", "shared"},
             "names": {"own", "name", "initial", "hname", "members",
                       "aavatar", "community", "aname", "call", "status",
-                      "iname", "iphone", "iblock"},
+                      "icard", "iblock"},
         }
         off = dict.fromkeys(expected, False)
         for part, ids in expected.items():
