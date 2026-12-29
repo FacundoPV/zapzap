@@ -252,6 +252,9 @@ trace_directory.cleanup()
         for mode in ("baseline", "no-event-override", "consume-native-gestures"):
             with self.subTest(mode=mode):
                 env = {**os.environ, "ZAPZAP_WEBENGINE_EVENT_MODE": mode, "ZAPZAP_WEBENGINE_TRACE": "0"}
+                # ``python -c`` does not inherit the directory unittest discovered.
+                env["PYTHONPATH"] = os.pathsep.join(filter(None, (
+                    str(Path(__file__).resolve().parent), env.get("PYTHONPATH"))))
                 result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=30)
                 self.assertEqual(result.returncode, 0, result.stderr)
 

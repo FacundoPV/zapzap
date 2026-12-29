@@ -30,6 +30,10 @@ releases and the AppStream metadata.
 
 ### Fixed
 
+- Pass the tests directory to the child processes of the WebEngine
+  diagnostics test. It imported `qt_test_case` from `python -c` and failed in
+  its three modes when the suite ran outside the Flatpak runner.
+
 - Use “Guardar como” consistently in the European Portuguese catalog.
 
 - Open external links unchanged (#1128). ZapZap decoded the whole query string
