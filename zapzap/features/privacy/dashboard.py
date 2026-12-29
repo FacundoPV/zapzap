@@ -42,7 +42,7 @@ class PrivacyDashboard(QDialog):
         self.status = Label("", "row_title", self)
         self.status.setWordWrap(True)
         self.requests = self._table(
-            (_("Request"), _("Blocked"), _("Allowed")), len(CATEGORIES)
+            (_("Request"), _("Blocked requests"), _("Allowed")), len(CATEGORIES)
         )
         self.requests.setAccessibleName(_("Telemetry requests"))
         labels = {

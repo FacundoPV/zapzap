@@ -5014,6 +5014,10 @@ msgstr ""
 msgid "Request"
 msgstr ""
 
+#: zapzap/features/privacy/dashboard.py:49
+msgid "Blocked requests"
+msgstr ""
+
 #: zapzap/features/privacy/dashboard.py:45
 msgid "Allowed"
 msgstr ""

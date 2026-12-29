@@ -5331,6 +5331,10 @@ msgstr "Abrir…"
 msgid "Request"
 msgstr "Petición"
 
+#: zapzap/features/privacy/dashboard.py:49
+msgid "Blocked requests"
+msgstr "Bloqueadas"
+
 #: zapzap/features/privacy/dashboard.py:45
 msgid "Allowed"
 msgstr "Permitidas"

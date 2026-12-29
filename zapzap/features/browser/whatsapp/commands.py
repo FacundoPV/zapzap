@@ -416,17 +416,35 @@ _CHAT_ROW = '#side [data-testid="cell-frame-container"]:not(:hover)'
 _CHAT_TITLE = '[data-testid="cell-frame-title"]'
 _CHAT_HEADER = "#main header:not(:hover)"
 _MESSAGE = "#main [data-id]:not(:hover)"
+# Contacts without a photo show their initial as text, so the avatar is found
+# by its place: what comes before the branch that holds the name.
+_ROW_AVATAR = f"{_CHAT_ROW} div:has(~ div {_CHAT_TITLE})"
+_HEADER_AVATAR = f"{_CHAT_HEADER} div:has(~ div span[dir])"
+# Under the name of a group WhatsApp lists its members. The buttons follow the
+# name too, and stay visible.
+_HEADER_SUBTITLE = (
+    f"{_CHAT_HEADER} div:has(span[dir]) "
+    '~ *:not(button, [role="button"], :has(button, [role="button"]))'
+)
 _BLUR_SELECTORS = {
     # The preview has no stable name: it is what follows the title's branch.
     "messages": (_MESSAGE, f"{_CHAT_ROW} div:has({_CHAT_TITLE}) ~ div"),
     # Emojis are images too, and carry their character in data-plain-text.
     "photos": (
+        _ROW_AVATAR,
+        _HEADER_AVATAR,
         f"{_CHAT_ROW} img:not([data-plain-text])",
         f"{_CHAT_HEADER} img:not([data-plain-text])",
         f"{_MESSAGE} img:not([data-plain-text])",
         f"{_MESSAGE} video",
     ),
-    "names": (f"{_CHAT_ROW} {_CHAT_TITLE}", f"{_CHAT_HEADER} span[dir]"),
+    "names": (
+        f"{_CHAT_ROW} {_CHAT_TITLE}",
+        f"{_CHAT_HEADER} span[dir]",
+        _HEADER_SUBTITLE,
+        f"{_ROW_AVATAR}:not(:has(img))",
+        f"{_HEADER_AVATAR}:not(:has(img))",
+    ),
 }
 
 
