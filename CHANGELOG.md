@@ -23,7 +23,10 @@ releases and the AppStream metadata.
   such as `utm_*`, `fbclid` and `igsh` from links opened outside ZapZap and
   keeps the encoding of the others. **Blur messages**, **Blur photos** and
   **Blur names** (`privacy/blur_*`, off by default) hide that content until the
-  pointer is over it. **Privacy dashboard** shows what was blocked and which
+  pointer is over it, in chats, archived chats, calls, statuses and the contact
+  panel. **Hide app promotions** (`privacy/hide_promotions`, on by default)
+  removes WhatsApp's invitations to install its own desktop app. **Privacy
+  dashboard** shows what was blocked and which
   sites other than WhatsApp were contacted; its counters stay in memory.
   Statistics that WhatsApp sends inside its encrypted WebSocket cannot be
   blocked. Spanish texts included. Add tests.

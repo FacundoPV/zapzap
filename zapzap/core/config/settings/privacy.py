@@ -26,6 +26,7 @@ class PrivacySettings(BaseSettings):
     _BLUR_MESSAGES = ("privacy/blur_messages", False)
     _BLUR_PHOTOS = ("privacy/blur_photos", False)
     _BLUR_NAMES = ("privacy/blur_names", False)
+    _HIDE_PROMOTIONS = ("privacy/hide_promotions", True)
 
     def _set_live(self, setting, value: bool) -> None:
         self._set_bool(setting, value)
@@ -92,3 +93,12 @@ class PrivacySettings(BaseSettings):
     @blur_names_enabled.setter
     def blur_names_enabled(self, value: bool) -> None:
         self._set_live(self._BLUR_NAMES, value)
+
+    @property
+    def hide_promotions_enabled(self) -> bool:
+        """Whether invitations to install WhatsApp's own app are hidden."""
+        return self._get_bool(self._HIDE_PROMOTIONS)
+
+    @hide_promotions_enabled.setter
+    def hide_promotions_enabled(self, value: bool) -> None:
+        self._set_live(self._HIDE_PROMOTIONS, value)

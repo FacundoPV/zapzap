@@ -5335,6 +5335,14 @@ msgstr "Petición"
 msgid "Blocked requests"
 msgstr "Bloqueadas"
 
+#: zapzap/features/settings/pages/network_privacy/view.py:260
+msgid "Hide app promotions"
+msgstr "Ocultar anuncios de la app"
+
+#: zapzap/features/settings/pages/network_privacy/view.py:260
+msgid "Hide the invitations to install WhatsApp's own app."
+msgstr "Oculta las invitaciones a instalar la aplicación de WhatsApp."
+
 #: zapzap/features/privacy/dashboard.py:45
 msgid "Allowed"
 msgstr "Permitidas"

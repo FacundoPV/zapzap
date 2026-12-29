@@ -420,6 +420,25 @@ _MESSAGE = "#main [data-id]:not(:hover)"
 # The chat with oneself is another kind of row, without the usual names inside:
 # any of the options blurs all of it.
 _OWN_ROW = '[data-testid="message-yourself-row"]:not(:hover) > *'
+# Calls and statuses are rows of their own kind too.
+_CALL_ROW = (
+    '[data-testid="calls-drawer"] [data-testid^="list-item-"]'
+    ':has([data-testid="cell-frame-secondary"]):not(:hover) > *'
+)
+_STATUS_ROW = '[data-testid="status-row-cell"]:not(:hover) > *'
+_INFO = '[data-testid="chat-info-drawer"]'
+_INFO_PHOTO = (
+    f"{_INFO} section :is(img, [style*=background-image])"
+    ':not([data-plain-text], [data-testid="cell-frame-container"] *, :hover)'
+)
+# Block and report repeat the name of the contact and have no name of their
+# own, so every button of the contact panel is blurred. Groups have no need.
+_INFO_NAMES = (
+    f'{_INFO} [data-testid~="selectable-text"]:not(:hover)',
+    f'{_INFO} [data-testid="contact-info-secondary-title"]:not(:hover)',
+    f'{_INFO} section:not([data-testid="group-info-drawer-body"]) '
+    '[role="button"]:not(:hover, :has([data-testid="cell-frame-container"]))',
+)
 # Pictures outside messages, such as the senders' photos in a group.
 _LOOSE_PHOTO = (
     "#main img:not([data-plain-text], [data-id] *, header *, :hover)"
@@ -439,12 +458,16 @@ _BLUR_SELECTORS = {
     # The preview has no stable name: it is what follows the title's branch.
     "messages": (
         _OWN_ROW,
+        _STATUS_ROW,
         _MESSAGE,
         f"{_CHAT_ROW} div:has({_CHAT_TITLE}) ~ div",
     ),
     # Emojis are images too, and carry their character in data-plain-text.
     "photos": (
         _OWN_ROW,
+        _CALL_ROW,
+        _STATUS_ROW,
+        _INFO_PHOTO,
         _LOOSE_PHOTO,
         _ROW_AVATAR,
         _HEADER_AVATAR,
@@ -455,6 +478,9 @@ _BLUR_SELECTORS = {
     ),
     "names": (
         _OWN_ROW,
+        _CALL_ROW,
+        _STATUS_ROW,
+        *_INFO_NAMES,
         f"{_CHAT_ROW} {_CHAT_TITLE}",
         f"{_CHAT_HEADER} span[dir]",
         _HEADER_SUBTITLE,
@@ -465,11 +491,7 @@ _BLUR_SELECTORS = {
 
 
 def privacy_blur(*, messages: bool, photos: bool, names: bool) -> str:
-    """Blur the chosen parts of the page until the pointer is over them.
-
-    Uses one style element, so running it again replaces the previous choice
-    and turning everything off leaves the page as it was.
-    """
+    """Blur the chosen parts of the page until the pointer is over them."""
     chosen = {"messages": messages, "photos": photos, "names": names}
     selectors = [
         selector
@@ -478,9 +500,32 @@ def privacy_blur(*, messages: bool, photos: bool, names: bool) -> str:
         for selector in _BLUR_SELECTORS[part]
     ]
     css = f"{', '.join(selectors)} {{ filter: blur(7px); }}" if selectors else ""
+    return _page_style("zapzap-privacy-blur", css)
+
+
+def hide_promotions(enabled: bool) -> str:
+    """Hide the invitations to install WhatsApp's own desktop app.
+
+    One is the button under the chat list, the other a card in the empty
+    screen. The notices above the list stay: some of them are useful.
+    """
+    css = (
+        '#side > #pane-side ~ [role="button"], '
+        '[data-testid="intro_panel_v2_title_card"] '
+        "{ display: none !important; }"
+    )
+    return _page_style("zapzap-hide-promotions", css if enabled else "")
+
+
+def _page_style(style_id: str, css: str) -> str:
+    """Set the content of one style element, or remove it without ``css``.
+
+    Running it again replaces the previous content, so turning an option off
+    leaves the page as it was.
+    """
     return f"""
         (() => {{
-            const id = "zapzap-privacy-blur";
+            const id = {json.dumps(style_id)};
             const css = {json.dumps(css)};
             let style = document.getElementById(id);
             if (!css) {{

@@ -42,6 +42,7 @@ class FakeNetworkPrivacySettingsModel:
             "blur_messages_enabled": False,
             "blur_photos_enabled": False,
             "blur_names_enabled": False,
+            "hide_promotions_enabled": True,
         }
         self.saved = []
         self.restore_count = 0

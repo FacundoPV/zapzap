@@ -104,6 +104,7 @@ class NetworkPrivacySettingsModel:
         "blur_messages_enabled",
         "blur_photos_enabled",
         "blur_names_enabled",
+        "hide_promotions_enabled",
     )
 
     def privacy_tool(self, name: str) -> bool:

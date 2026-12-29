@@ -5018,6 +5018,14 @@ msgstr ""
 msgid "Blocked requests"
 msgstr ""
 
+#: zapzap/features/settings/pages/network_privacy/view.py:260
+msgid "Hide app promotions"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:260
+msgid "Hide the invitations to install WhatsApp's own app."
+msgstr ""
+
 #: zapzap/features/privacy/dashboard.py:45
 msgid "Allowed"
 msgstr ""

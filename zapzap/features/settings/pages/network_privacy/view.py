@@ -296,6 +296,10 @@ class NetworkPrivacySettingsView(SettingsPage):
                 _("Blur names"),
                 _("Hide chat names until the pointer is over them."),
             ),
+            "hide_promotions_enabled": SettingsSwitchRow(
+                _("Hide app promotions"),
+                _("Hide the invitations to install WhatsApp's own app."),
+            ),
         }
         for row in self.privacy_tool_rows.values():
             tools.add_row(row)

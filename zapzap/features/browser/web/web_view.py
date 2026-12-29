@@ -203,7 +203,7 @@ class WebView(QWebEngineView):
         self.loadStarted.connect(self._reset_native_navigation)
         self.loadStarted.connect(self._close_video_player)
         ThemeManager.instance().theme_changed.connect(self.apply_theme)
-        privacy_settings_events.changed.connect(self._apply_privacy_blur)
+        privacy_settings_events.changed.connect(self._apply_privacy_styles)
         self._signals_configured = True
 
     def _configure_profile(self):
@@ -607,10 +607,10 @@ class WebView(QWebEngineView):
             AppearanceSettings().resizable_chat_list_enabled
         )
         self._whatsapp().set_native_navigation(self._unified_sidebar_enabled)
-        self._apply_privacy_blur()
+        self._apply_privacy_styles()
         self._request_initial_load()
 
-    def _apply_privacy_blur(self):
+    def _apply_privacy_styles(self):
         if self.whatsapp_page is None or self._shutting_down:
             return
         settings = PrivacySettings()
@@ -618,6 +618,9 @@ class WebView(QWebEngineView):
             messages=settings.blur_messages_enabled,
             photos=settings.blur_photos_enabled,
             names=settings.blur_names_enabled,
+        )
+        self._whatsapp().set_promotions_hidden(
+            settings.hide_promotions_enabled
         )
 
     def _request_initial_load(self):

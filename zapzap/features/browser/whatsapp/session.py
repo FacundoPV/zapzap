@@ -40,6 +40,7 @@ CTRL_ARROW_FIX_SCRIPT_NAME = "ctrl_arrow_visual_navigation_fix"
 WEBRTC_SHIELD_SCRIPT_NAME = "webrtc_shield"
 VIDEO_FALLBACK_SCRIPT_NAME = "zapzap_video_fallback"
 PRIVACY_BLUR_SCRIPT_NAME = "zapzap_privacy_blur"
+HIDE_PROMOTIONS_SCRIPT_NAME = "zapzap_hide_promotions"
 
 
 class WhatsAppSession:
@@ -161,6 +162,12 @@ class WhatsAppSession:
             messages=messages, photos=photos, names=names
         )
         install_script(self.profile, PRIVACY_BLUR_SCRIPT_NAME, source)
+        self.run(source)
+
+    def set_promotions_hidden(self, enabled: bool) -> None:
+        """Hide WhatsApp's promotions in the next documents and in this one."""
+        source = commands.hide_promotions(enabled)
+        install_script(self.profile, HIDE_PROMOTIONS_SCRIPT_NAME, source)
         self.run(source)
 
     def set_native_navigation(self, enabled: bool) -> None:

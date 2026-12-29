@@ -169,6 +169,20 @@ class PrivacyToolsQtTests(QtTestCase):
                 <div><div id="aname" data-testid="cell-frame-title">General
                 </div></div><div id="apreview">hola</div></div>
             </div></div>
+            <div data-testid="calls-drawer"><div data-testid="list-item-0">
+              Recent</div><div data-testid="list-item-1"><div id="call">Ana
+              <div data-testid="cell-frame-secondary">Missed</div></div></div>
+            </div>
+            <div data-testid="status-row-cell"><div id="status">Ana</div></div>
+            <div data-testid="chat-info-drawer"><section>
+              <div><img id="iphoto"></div>
+              <span id="iname" data-testid="x selectable-text">Ana</span>
+              <div id="iphone" data-testid="contact-info-secondary-title">1
+              </div><div id="iblock" role="button">Block Ana</div>
+            </section></div>
+            <div data-testid="chat-info-drawer">
+              <section data-testid="group-info-drawer-body">
+              <div id="iexit" role="button">Exit</div></section></div>
             <div id="main"><header>
               <div id="havatar"><img id="hphoto"></div>
               <div role="button"><div><span id="hname" dir="auto">Grupo</span>
@@ -178,11 +192,13 @@ class PrivacyToolsQtTests(QtTestCase):
                 <img id="pic"></div></div></div>
         """))
         expected = {
-            "messages": {"own", "msg", "preview", "apreview"},
+            "messages": {"own", "msg", "preview", "apreview", "status"},
             "photos": {"own", "avatar", "photo", "initial", "havatar",
-                       "hphoto", "sender", "pic", "aavatar", "community"},
+                       "hphoto", "sender", "pic", "aavatar", "community",
+                       "call", "status", "iphoto"},
             "names": {"own", "name", "initial", "hname", "members",
-                      "aavatar", "community", "aname"},
+                      "aavatar", "community", "aname", "call", "status",
+                      "iname", "iphone", "iblock"},
         }
         off = dict.fromkeys(expected, False)
         for part, ids in expected.items():
@@ -192,12 +208,33 @@ class PrivacyToolsQtTests(QtTestCase):
         page.runJavaScript(commands.privacy_blur(**off))
         self.assertEqual(self._blurred(page), set())
 
+    def test_promotions_hide_and_come_back(self):
+        profile = QWebEngineProfile(self.app)
+        page = QWebEnginePage(profile, profile)
+        self.addCleanup(profile.deleteLater)
+        self._wait(page.loadFinished, lambda: page.setHtml("""
+            <div id="side"><div id="notice" role="button">Notice</div>
+              <div id="pane-side">Chats</div>
+              <div id="promo" role="button">Get the app</div></div>
+            <section data-testid="intro-panel">
+              <div id="card" data-testid="intro_panel_v2_title_card">App</div>
+              <div id="actions">Add contact</div></section>
+        """))
+        page.runJavaScript(commands.hide_promotions(True))
+        self.assertEqual(self._ids(page, "display === 'none'"),
+                         {"promo", "card"})
+        page.runJavaScript(commands.hide_promotions(False))
+        self.assertEqual(self._ids(page, "display === 'none'"), set())
+
     def _blurred(self, page):
+        return self._ids(page, "filter !== 'none'")
+
+    def _ids(self, page, condition):
         result = []
         loop = QEventLoop()
         page.runJavaScript(
-            "JSON.stringify([...document.querySelectorAll('[id]')]"
-            ".filter(e => getComputedStyle(e).filter !== 'none')"
+            "JSON.stringify([...document.querySelectorAll('body [id]')]"
+            f".filter(e => getComputedStyle(e).{condition})"
             ".map(e => e.id))",
             lambda value: (result.append(value), loop.quit()),
         )

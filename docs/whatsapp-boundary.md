@@ -55,7 +55,9 @@ o problema é do ZapZap:
 - `#main` e `#side` (lista redimensionável, colagem de imagem, seletor);
 - seletores `data-testid` (`cell-frame-container`, `cell-frame-title`,
   `chatlist-header`, `chat-list-filters`, `icon-unread-count`,
-  `msg-container`, `expressions-panel`, `message-yourself-row`, e prefixos de
+  `msg-container`, `expressions-panel`, `message-yourself-row`, os de
+  chamadas, status, dados do contato e promoções em `commands.py`
+  (`_BLUR_SELECTORS`, `hide_promotions`), e prefixos de
   documento/mídia/download em `pdf_click_controller.js`), `data-icon` e
   `data-lexical-editor`;
 - `/stream/video?key=<id da mensagem>` com respostas `Range`, `[data-id]`,
