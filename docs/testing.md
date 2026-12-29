@@ -126,6 +126,7 @@ e na seção de testes de cada área.
 - `test_plain_text_paste.py`
 - `test_portal_file_drop.py`
 - `test_portal_notification_backend.py`
+- `test_privacy_tools.py`
 - `test_profile_sync.py`
 - `test_proxy_auth_reload.py`
 - `test_proxy_password_memory.py`

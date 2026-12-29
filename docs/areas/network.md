@@ -2,7 +2,7 @@
 
 Onde: `ProxyManager` e domínio em `core/config/settings/`,
 `app/proxy_password_prompt.py`, página `network_privacy`, flags em
-`SetupManager`, `webrtc_shield.js`.
+`SetupManager`, `webrtc_shield.js`, `features/privacy/`.
 
 ## Decisões
 
@@ -34,6 +34,15 @@ Onde: `ProxyManager` e domínio em `core/config/settings/`,
   nem mexe no SDP, e não é fronteira de isolamento. A descrição da UI promete
   mais do que isso; uma revisão deve tratar script, texto e chamadas juntos.
   Não converta a chave em `strict_proxy`.
+- **Bloqueio de telemetria** (`privacy/block_telemetry`, `True`): um
+  interceptor por perfil cancela só os hosts e caminhos listados em
+  `features/privacy/stats.py`; o resto passa. As estatísticas que o WhatsApp
+  envia dentro do WebSocket cifrado não podem ser filtradas, e o painel diz
+  isso. Os contadores ficam só na memória e guardam hosts, nunca endereços.
+- **Links limpos** (`privacy/clean_links`, `True`): a remoção trabalha sobre a
+  query codificada; não a reconstrua, ou `%23` e `%26` mudam de sentido.
+- **Desfoque** (`privacy/blur_*`, `False`): CSS que depende do DOM do
+  WhatsApp. Se um seletor deixar de existir, o conteúdo volta a aparecer.
 
 ## Invariantes
 
@@ -41,11 +50,14 @@ Onde: `ProxyManager` e domínio em `core/config/settings/`,
   proxy anterior e o rascunho da UI ficam como estavam. Nunca caia para
   `NoProxy`/`DIRECT`.
 - Nunca registre host, usuário ou senha.
+- `interceptRequest` não pode lançar: uma exceção num virtual chamado pelo C++
+  aborta o processo.
+- `stats.py` e `dashboard.py` não importam QtWebEngine; Configurações os usa.
 - Teste sem rede; os cenários fail-closed reais estão em
   [validações manuais](../manual-checks.md#proxy-estrito).
 
 ## Testes
 
-`test_network_privacy_settings_ui.py`, `test_proxy_password_memory.py`,
+`test_network_privacy_settings_ui.py`, `test_privacy_tools.py`, `test_proxy_password_memory.py`,
 `test_proxy_auth_reload.py`, `test_software_video_decoding.py` (flag),
 `test_qt_parameter_fallbacks.py`.

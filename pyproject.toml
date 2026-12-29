@@ -79,6 +79,7 @@ packages = [
   "zapzap.features.initial_setup",
   "zapzap.features.notifications",
   "zapzap.features.permissions",
+  "zapzap.features.privacy",
   "zapzap.features.reporting",
   "zapzap.features.shortcuts",
   "zapzap.features.startup",

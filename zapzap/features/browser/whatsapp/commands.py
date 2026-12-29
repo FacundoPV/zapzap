@@ -410,3 +410,54 @@ def plain_text_paste(text: str) -> str:
     return true;
 }})();
 """
+
+
+_CHAT_ROW = '#side [data-testid="cell-frame-container"]:not(:hover)'
+_CHAT_TITLE = '[data-testid="cell-frame-title"]'
+_CHAT_HEADER = "#main header:not(:hover)"
+_MESSAGE = "#main [data-id]:not(:hover)"
+_BLUR_SELECTORS = {
+    # The preview has no stable name: it is what follows the title's branch.
+    "messages": (_MESSAGE, f"{_CHAT_ROW} div:has({_CHAT_TITLE}) ~ div"),
+    # Emojis are images too, and carry their character in data-plain-text.
+    "photos": (
+        f"{_CHAT_ROW} img:not([data-plain-text])",
+        f"{_CHAT_HEADER} img:not([data-plain-text])",
+        f"{_MESSAGE} img:not([data-plain-text])",
+        f"{_MESSAGE} video",
+    ),
+    "names": (f"{_CHAT_ROW} {_CHAT_TITLE}", f"{_CHAT_HEADER} span[dir]"),
+}
+
+
+def privacy_blur(*, messages: bool, photos: bool, names: bool) -> str:
+    """Blur the chosen parts of the page until the pointer is over them.
+
+    Uses one style element, so running it again replaces the previous choice
+    and turning everything off leaves the page as it was.
+    """
+    chosen = {"messages": messages, "photos": photos, "names": names}
+    selectors = [
+        selector
+        for part, enabled in chosen.items()
+        if enabled
+        for selector in _BLUR_SELECTORS[part]
+    ]
+    css = f"{', '.join(selectors)} {{ filter: blur(7px); }}" if selectors else ""
+    return f"""
+        (() => {{
+            const id = "zapzap-privacy-blur";
+            const css = {json.dumps(css)};
+            let style = document.getElementById(id);
+            if (!css) {{
+                style?.remove();
+                return;
+            }}
+            if (!style) {{
+                style = document.createElement("style");
+                style.id = id;
+                (document.head || document.documentElement).append(style);
+            }}
+            style.textContent = css;
+        }})();
+        """

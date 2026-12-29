@@ -13,6 +13,21 @@ releases and the AppStream metadata.
 
 ## [7.5.4] - In development
 
+### Added
+
+- Add privacy tools to **Privacy and network** in Settings. **Block telemetry**
+  (`privacy/block_telemetry`, on by default) cancels WhatsApp Web's requests to
+  `dit`, `privatestats` and `crashlogs.whatsapp.net` and to `/wam` and
+  `/ajax/bz`, including those of its service worker. **Clean links**
+  (`privacy/clean_links`, on by default) removes known tracking parameters
+  such as `utm_*`, `fbclid` and `igsh` from links opened outside ZapZap and
+  keeps the encoding of the others. **Blur messages**, **Blur photos** and
+  **Blur names** (`privacy/blur_*`, off by default) hide that content until the
+  pointer is over it. **Privacy dashboard** shows what was blocked and which
+  sites other than WhatsApp were contacted; its counters stay in memory.
+  Statistics that WhatsApp sends inside its encrypted WebSocket cannot be
+  blocked. Spanish texts included. Add tests.
+
 ### Fixed
 
 - Use “Guardar como” consistently in the European Portuguese catalog.

@@ -1,0 +1,202 @@
+import json
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from PyQt6.QtCore import QEventLoop, QTimer, QUrl
+from PyQt6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile
+
+from qt_test_case import QtTestCase
+from zapzap.core.config.settings.privacy import (
+    PrivacySettings,
+    privacy_settings_events,
+)
+from zapzap.features.browser.whatsapp import commands
+from zapzap.features.privacy import request_filter, stats
+from zapzap.features.privacy.dashboard import PrivacyDashboard
+from zapzap.features.privacy.link_cleaner import clean_link
+from zapzap.features.privacy.request_filter import PrivacyRequestInterceptor
+from zapzap.features.privacy.stats import PrivacyStats, classify
+
+
+class CleanLinkTests(unittest.TestCase):
+
+    def assertCleaned(self, link, expected):
+        cleaned = clean_link(QUrl(link))
+        self.assertEqual(
+            cleaned.toString(QUrl.ComponentFormattingOption.FullyEncoded),
+            expected,
+        )
+
+    def test_removes_trackers_and_keeps_the_rest(self):
+        self.assertCleaned(
+            "https://example.com/a?utm_source=x&id=7&fbclid=y#part",
+            "https://example.com/a?id=7#part",
+        )
+        self.assertCleaned(
+            "https://example.com/?gclid=1", "https://example.com/"
+        )
+        self.assertCleaned(
+            "https://youtu.be/abc?si=xyz&t=30", "https://youtu.be/abc?t=30"
+        )
+
+    def test_keeps_the_encoding_of_what_stays(self):
+        self.assertCleaned(
+            "https://example.com/?q=C%23+a%26b%3D1&utm_medium=x",
+            "https://example.com/?q=C%23+a%26b%3D1",
+        )
+
+    def test_leaves_other_links_untouched(self):
+        for link in (
+            "https://example.com/?si=1&s=2&t=3",
+            "https://notyoutube.com/?si=1",
+            "https://example.com/?q=a%20b&&x",
+            "mailto:a@example.com?subject=x&utm_source=y",
+        ):
+            with self.subTest(link=link):
+                url = QUrl(link)
+                self.assertIs(clean_link(url), url)
+
+
+class ClassifyTests(unittest.TestCase):
+
+    def test_only_telemetry_is_classified(self):
+        for host, path, expected in (
+            ("crashlogs.whatsapp.net", "/x", stats.CRASH_REPORTS),
+            ("dit.whatsapp.net", "/", stats.TELEMETRY),
+            ("privatestats.whatsapp.net", "/", stats.TELEMETRY),
+            ("web.whatsapp.com", "/wam", stats.USAGE_LOGS),
+            ("web.whatsapp.com", "/ajax/bz", stats.USAGE_LOGS),
+            ("web.whatsapp.com", "/", None),
+            ("web.whatsapp.com", "/wampum", None),
+            ("web.whatsapp.com", "/ws/chat", None),
+            ("mmg.whatsapp.net", "/wam", None),
+            ("media.cdn.whatsapp.net", "/v/t62", None),
+            ("dit.whatsapp.net.example.com", "/", None),
+        ):
+            with self.subTest(host=host, path=path):
+                self.assertEqual(classify(host, path), expected)
+
+
+class FakeInfo:
+
+    def __init__(self, url):
+        self._url = QUrl(url)
+        self.blocked = False
+
+    def requestUrl(self):
+        return self._url
+
+    def block(self, value):
+        self.blocked = value
+
+
+class PrivacyToolsQtTests(QtTestCase):
+
+    def _interceptor(self, blocking):
+        with patch.object(
+            request_filter,
+            "PrivacySettings",
+            return_value=SimpleNamespace(block_telemetry_enabled=blocking),
+        ):
+            return PrivacyRequestInterceptor(stats=PrivacyStats())
+
+    def test_blocks_telemetry_and_counts(self):
+        interceptor = self._interceptor(True)
+        telemetry = FakeInfo("https://dit.whatsapp.net/deidentified")
+        chat = FakeInfo("https://web.whatsapp.com/")
+        other = FakeInfo("https://example.com/a?private=1")
+        for info in (telemetry, chat, other):
+            interceptor.interceptRequest(info)
+        self.assertTrue(telemetry.blocked)
+        self.assertFalse(chat.blocked)
+        self.assertFalse(other.blocked)
+        self.assertEqual(sum(interceptor._stats.blocked.values()), 1)
+        self.assertEqual(dict(interceptor._stats.other_hosts),
+                         {"example.com": 1})
+
+    def test_only_counts_while_disabled(self):
+        interceptor = self._interceptor(False)
+        info = FakeInfo("https://dit.whatsapp.net/")
+        interceptor.interceptRequest(info)
+        self.assertFalse(info.blocked)
+        self.assertEqual(sum(interceptor._stats.allowed.values()), 1)
+
+    def test_an_error_never_leaves_the_virtual(self):
+        interceptor = self._interceptor(True)
+        with self.assertLogs(request_filter.logger, "ERROR"):
+            interceptor.interceptRequest(object())
+
+    def test_changing_the_setting_applies_live(self):
+        with patch.object(PrivacySettings, "_get_bool", return_value=True):
+            interceptor = PrivacyRequestInterceptor(stats=PrivacyStats())
+        with patch.object(PrivacySettings, "_get_bool", return_value=False):
+            privacy_settings_events.changed.emit()
+        info = FakeInfo("https://dit.whatsapp.net/")
+        interceptor.interceptRequest(info)
+        self.assertFalse(info.blocked)
+
+    def test_dashboard_shows_the_counters(self):
+        counters = PrivacyStats()
+        counters.blocked[stats.TELEMETRY] = 3
+        counters.record_other_host("example.com")
+        counters.record_other_host("web.whatsapp.com")
+        dialog = PrivacyDashboard(stats=counters)
+        self.addCleanup(dialog.deleteLater)
+        self.assertEqual(dialog.requests.item(0, 1).text(), "3")
+        self.assertEqual(dialog.hosts.rowCount(), 1)
+        self.assertEqual(dialog.hosts.item(0, 0).text(), "example.com")
+
+    def test_blur_applies_and_goes_away(self):
+        profile = QWebEngineProfile(self.app)
+        page = QWebEnginePage(profile, profile)
+        self.addCleanup(profile.deleteLater)
+        self._wait(page.loadFinished, lambda: page.setHtml("""
+            <div id="side"><div data-testid="cell-frame-container">
+              <div id="avatar"><img id="photo"></div>
+              <div><div id="first"><div id="name"
+                data-testid="cell-frame-title">Ana</div></div>
+                <div id="preview">hola<img id="emoji" data-plain-text="x">
+                </div></div>
+            </div></div>
+            <div id="main"><header><img id="hphoto"><span id="hname"
+              dir="auto">Ana</span></header>
+              <div data-id="1" id="msg"><img id="pic"></div></div>
+        """))
+        expected = {
+            "messages": {"msg", "preview"},
+            "photos": {"photo", "hphoto", "pic"},
+            "names": {"name", "hname"},
+        }
+        off = dict.fromkeys(expected, False)
+        for part, ids in expected.items():
+            with self.subTest(part=part):
+                page.runJavaScript(commands.privacy_blur(**{**off, part: True}))
+                self.assertEqual(self._blurred(page), ids)
+        page.runJavaScript(commands.privacy_blur(**off))
+        self.assertEqual(self._blurred(page), set())
+
+    def _blurred(self, page):
+        result = []
+        loop = QEventLoop()
+        page.runJavaScript(
+            "JSON.stringify([...document.querySelectorAll('[id]')]"
+            ".filter(e => getComputedStyle(e).filter !== 'none')"
+            ".map(e => e.id))",
+            lambda value: (result.append(value), loop.quit()),
+        )
+        QTimer.singleShot(10000, loop.quit)
+        loop.exec()
+        return set(json.loads(result[0]))
+
+    @staticmethod
+    def _wait(signal, start):
+        loop = QEventLoop()
+        signal.connect(loop.quit)
+        QTimer.singleShot(10000, loop.quit)
+        start()
+        loop.exec()
+
+
+if __name__ == "__main__":
+    unittest.main()

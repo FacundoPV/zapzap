@@ -4957,3 +4957,110 @@ msgstr ""
 #: zapzap/features/browser/web/video_player.py:230
 msgid "The video could not be played."
 msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:280
+msgid "Block telemetry"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:281
+msgid "Cancel WhatsApp Web's telemetry and crash report requests."
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:284
+msgid "Clean links"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:285
+msgid "Remove tracking parameters before opening links."
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:288
+msgid "Blur messages"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:289
+msgid "Hide messages and previews until the pointer is over them."
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:292
+msgid "Blur photos"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:293
+msgid "Hide photos and videos until the pointer is over them."
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:296
+msgid "Blur names"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:297
+msgid "Hide chat names until the pointer is over them."
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:39
+msgid "Privacy dashboard"
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:304
+msgid "See what was blocked and which other sites were contacted."
+msgstr ""
+
+#: zapzap/features/settings/pages/network_privacy/view.py:305
+msgid "Open…"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:45
+msgid "Request"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:45
+msgid "Allowed"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:47
+msgid "Telemetry requests"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:49
+msgid "Telemetry"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:50
+msgid "Usage logs"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:51
+msgid "Crash reports"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:56
+msgid "Contacted sites that are not WhatsApp"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:58
+msgid "Site"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:58
+msgid "Requests"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:62
+msgid "Counted since ZapZap started. Nothing is saved or sent. WhatsApp also reports usage inside its encrypted connection, which cannot be blocked or counted here."
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:133
+#, python-brace-format
+msgid "Telemetry blocking is on. Blocked requests: {count}"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:135
+#, python-brace-format
+msgid "Telemetry blocking is off. Blocked requests: {count}"
+msgstr ""
+
+#: zapzap/features/privacy/dashboard.py:146
+#, python-brace-format
+msgid "Links cleaned: {count}"
+msgstr ""

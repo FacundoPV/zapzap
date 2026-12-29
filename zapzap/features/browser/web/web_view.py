@@ -48,6 +48,11 @@ from zapzap.features.browser.web.clipboard_image import (
 )
 from zapzap.core.config.settings_manager import SettingsManager
 from zapzap.core.config.settings.system import SystemSettings
+from zapzap.core.config.settings.privacy import (
+    PrivacySettings,
+    privacy_settings_events,
+)
+from zapzap.features.privacy.request_filter import PrivacyRequestInterceptor
 from zapzap.core.config.settings.performance import (
     PerformanceSettings,
     apply_http_cache_size,
@@ -198,6 +203,7 @@ class WebView(QWebEngineView):
         self.loadStarted.connect(self._reset_native_navigation)
         self.loadStarted.connect(self._close_video_player)
         ThemeManager.instance().theme_changed.connect(self.apply_theme)
+        privacy_settings_events.changed.connect(self._apply_privacy_blur)
         self._signals_configured = True
 
     def _configure_profile(self):
@@ -207,6 +213,10 @@ class WebView(QWebEngineView):
 
         self._cache_path = self.profile.cachePath()
         self._storage_path = self.profile.persistentStoragePath()
+
+        # Qt does not take ownership; the profile is the parent.
+        self._privacy_interceptor = PrivacyRequestInterceptor(self.profile)
+        self.profile.setUrlRequestInterceptor(self._privacy_interceptor)
 
         selected_ua_name = SettingsManager.get(
             f"{self.user.id}/user_agent", "Default")
@@ -597,7 +607,18 @@ class WebView(QWebEngineView):
             AppearanceSettings().resizable_chat_list_enabled
         )
         self._whatsapp().set_native_navigation(self._unified_sidebar_enabled)
+        self._apply_privacy_blur()
         self._request_initial_load()
+
+    def _apply_privacy_blur(self):
+        if self.whatsapp_page is None or self._shutting_down:
+            return
+        settings = PrivacySettings()
+        self._whatsapp().set_privacy_blur(
+            messages=settings.blur_messages_enabled,
+            photos=settings.blur_photos_enabled,
+            names=settings.blur_names_enabled,
+        )
 
     def _request_initial_load(self):
         delay_ms = _STARTUP_LOAD_PACER.next_delay_ms()

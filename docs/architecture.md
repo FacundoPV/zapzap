@@ -134,6 +134,7 @@ Verificado contra `tool.setuptools.packages`. Mantenha ordenado.
 - `zapzap.features.initial_setup`
 - `zapzap.features.notifications`
 - `zapzap.features.permissions`
+- `zapzap.features.privacy`
 - `zapzap.features.reporting`
 - `zapzap.features.settings`
 - `zapzap.features.settings.pages`

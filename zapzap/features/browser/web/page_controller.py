@@ -16,6 +16,9 @@ from zapzap.core.theme.theme_manager import ThemeManager
 from zapzap.features.permissions.permissions_manager import PermissionsManager
 from zapzap.features.browser.web.deeplink import build_open_chat_script
 from zapzap.features.browser.whatsapp import commands
+from zapzap.features.privacy.link_cleaner import clean_link
+from zapzap.features.privacy.stats import privacy_stats
+from zapzap.core.config.settings.privacy import PrivacySettings
 from zapzap.features.browser.web.open_chat import ChatTarget, build_open_chat_url
 from zapzap.ui.typography import Typography
 
@@ -111,6 +114,11 @@ class PageController(QWebEnginePage):
                 return False
             # Repassa a URL intacta: decodificar a query (%23, %26, %2B...)
             # muda o seu significado.
+            if PrivacySettings().clean_links_enabled:
+                cleaned = clean_link(url)
+                if cleaned != url:
+                    privacy_stats.cleaned_links += 1
+                    url = cleaned
             QDesktopServices.openUrl(url)
         finally:
             if isinstance(page, QWebEnginePage):

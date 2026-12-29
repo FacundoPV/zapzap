@@ -39,6 +39,7 @@ NATIVE_NAVIGATION_SCRIPT_NAME = "zapzap_native_navigation"
 CTRL_ARROW_FIX_SCRIPT_NAME = "ctrl_arrow_visual_navigation_fix"
 WEBRTC_SHIELD_SCRIPT_NAME = "webrtc_shield"
 VIDEO_FALLBACK_SCRIPT_NAME = "zapzap_video_fallback"
+PRIVACY_BLUR_SCRIPT_NAME = "zapzap_privacy_blur"
 
 
 class WhatsAppSession:
@@ -151,6 +152,16 @@ class WhatsAppSession:
         source = self.resizable_chat_list_source()
         if source:
             install_script(self.profile, RESIZABLE_CHAT_LIST_SCRIPT_NAME, source)
+
+    def set_privacy_blur(
+        self, *, messages: bool, photos: bool, names: bool
+    ) -> None:
+        """Blur page content in the next documents and in the loaded one."""
+        source = commands.privacy_blur(
+            messages=messages, photos=photos, names=names
+        )
+        install_script(self.profile, PRIVACY_BLUR_SCRIPT_NAME, source)
+        self.run(source)
 
     def set_native_navigation(self, enabled: bool) -> None:
         """Register the native navigation controller for the next documents.

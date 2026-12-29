@@ -273,6 +273,39 @@ class NetworkPrivacySettingsView(SettingsPage):
         card.add_row(self.webrtc_row)
         card.add_subrow(self.webrtc_scope_label)
         section.add_card(card)
+
+        tools = SettingsCard()
+        self.privacy_tool_rows = {
+            "block_telemetry_enabled": SettingsSwitchRow(
+                _("Block telemetry"),
+                _("Cancel WhatsApp Web's telemetry and crash report requests."),
+            ),
+            "clean_links_enabled": SettingsSwitchRow(
+                _("Clean links"),
+                _("Remove tracking parameters before opening links."),
+            ),
+            "blur_messages_enabled": SettingsSwitchRow(
+                _("Blur messages"),
+                _("Hide messages and previews until the pointer is over them."),
+            ),
+            "blur_photos_enabled": SettingsSwitchRow(
+                _("Blur photos"),
+                _("Hide photos and videos until the pointer is over them."),
+            ),
+            "blur_names_enabled": SettingsSwitchRow(
+                _("Blur names"),
+                _("Hide chat names until the pointer is over them."),
+            ),
+        }
+        for row in self.privacy_tool_rows.values():
+            tools.add_row(row)
+        self.dashboard_row = SettingsActionRow(
+            _("Privacy dashboard"),
+            _("See what was blocked and which other sites were contacted."),
+            _("Open…"),
+        )
+        tools.add_row(self.dashboard_row)
+        section.add_card(tools)
         self.add_section(section)
 
     def _apply_accessibility(self):
@@ -286,6 +319,10 @@ class NetworkPrivacySettingsView(SettingsPage):
             (self.rememberPasswordCheckBox, self.remember_password_row),
             (self.strictProxyCheckBox, self.strict_proxy_row),
             (self.webrtcShieldCheckBox, self.webrtc_row),
+            *(
+                (row.checkbox, row)
+                for row in self.privacy_tool_rows.values()
+            ),
         )
         for control, row in controls:
             control.setAccessibleName(row.title_label.text())

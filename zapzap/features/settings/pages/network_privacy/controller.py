@@ -11,6 +11,7 @@ from zapzap.features.settings.pages.network_privacy.model import (
 from zapzap.features.settings.pages.network_privacy.view import (
     NetworkPrivacySettingsView,
 )
+from zapzap.features.privacy.dashboard import PrivacyDashboard
 from zapzap.ui.components import SettingsRestartBar
 from zapzap.ui.primitives import Button
 
@@ -80,6 +81,8 @@ class NetworkPrivacySettingsController(NetworkPrivacySettingsView):
         self.webrtcShieldCheckBox.setChecked(
             self.model.webrtc_shield_enabled
         )
+        for name, row in self.privacy_tool_rows.items():
+            row.checkbox.setChecked(self.model.privacy_tool(name))
         self._set_dirty(False)
         self._clear_validation()
         self._update_proxy_controls()
@@ -112,6 +115,13 @@ class NetworkPrivacySettingsController(NetworkPrivacySettingsView):
             self._on_proxy_form_changed
         )
         self.webrtcShieldCheckBox.toggled.connect(self._save_webrtc_setting)
+        for name, row in self.privacy_tool_rows.items():
+            row.checkbox.toggled.connect(
+                lambda checked, tool=name: self._save_privacy_tool(
+                    tool, checked
+                )
+            )
+        self.dashboard_row.button.clicked.connect(self._open_dashboard)
         self.restart_bar.restart_requested.connect(self._restart_required)
 
     def _set_dirty(self, dirty):
@@ -129,6 +139,13 @@ class NetworkPrivacySettingsController(NetworkPrivacySettingsView):
     def _save_webrtc_setting(self, checked):
         if not self._loading:
             self.model.webrtc_shield_enabled = checked
+
+    def _save_privacy_tool(self, name, checked):
+        if not self._loading:
+            self.model.set_privacy_tool(name, checked)
+
+    def _open_dashboard(self):
+        PrivacyDashboard(self.window()).open()
 
     def _update_proxy_controls(self):
         enabled = self.proxyCheckBox.isChecked()

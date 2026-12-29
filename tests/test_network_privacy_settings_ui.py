@@ -36,10 +36,23 @@ class FakeNetworkPrivacySettingsModel:
             self.settings.update(settings)
         self.webrtc_shield_enabled = True
         self.strict_proxy_enabled = False
+        self.privacy_tools = {
+            "block_telemetry_enabled": True,
+            "clean_links_enabled": True,
+            "blur_messages_enabled": False,
+            "blur_photos_enabled": False,
+            "blur_names_enabled": False,
+        }
         self.saved = []
         self.restore_count = 0
         self.apply_count = 0
         self.apply_result = SimpleNamespace(success=True)
+
+    def privacy_tool(self, name):
+        return self.privacy_tools[name]
+
+    def set_privacy_tool(self, name, enabled):
+        self.privacy_tools[name] = enabled
 
     def proxy_types(self):
         return [

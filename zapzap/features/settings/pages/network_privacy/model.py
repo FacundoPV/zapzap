@@ -98,6 +98,21 @@ class NetworkPrivacySettingsModel:
     def strict_proxy_enabled(self, value: bool) -> None:
         self._privacy_settings.strict_proxy_enabled = value
 
+    PRIVACY_TOOLS = (
+        "block_telemetry_enabled",
+        "clean_links_enabled",
+        "blur_messages_enabled",
+        "blur_photos_enabled",
+        "blur_names_enabled",
+    )
+
+    def privacy_tool(self, name: str) -> bool:
+        """Whether one of ``PRIVACY_TOOLS`` is on."""
+        return getattr(self._privacy_settings, name)
+
+    def set_privacy_tool(self, name: str, enabled: bool) -> None:
+        setattr(self._privacy_settings, name, enabled)
+
     def apply_proxy(self) -> ProxyApplyResult:
         """Apply the currently persisted proxy configuration."""
         return ProxyManager.apply()
